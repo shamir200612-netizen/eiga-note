@@ -1,6 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>カラーラボ</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>🏷️ 価格スキャナー</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:4px solid #ffe066;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:clamp(16px,4.6vw,20px);margin:0;white-space:nowrap}.chip{background:#eef7fc;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap}
 main{max-width:480px;margin:auto;padding:12px 12px 92px}.card{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(70,150,190,.14);padding:16px;margin:12px 0}
@@ -16,24 +15,36 @@ nav button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
 canvas{width:100%;background:#f7fcfe;border-radius:14px}
 .row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;background:#eef7fc;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
 ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
-.guide{background:#fff8d6}.seg{display:flex;gap:6px}.seg button{flex:1;background:#eef7fc;box-shadow:none}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.guide{background:#fff8d6}.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;background:#eef7fc;box-shadow:none;white-space:nowrap}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef4f8}.item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}.done{text-decoration:line-through;color:#999}
+.check{width:30px;height:30px;flex:0 0 30px;border-radius:50%;padding:0;font-size:16px}
+.chatlog{max-height:46vh;overflow:auto}.bubble{max-width:85%;padding:10px 12px;border-radius:16px;margin:6px 0;line-height:1.5}
+.bubble.ai{background:#eef7fc;border-bottom-left-radius:4px}.bubble.me{background:#fff3b0;margin-left:auto;border-bottom-right-radius:4px}
+.bar{height:12px;background:#eef7fc;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#7fd1f0)}
 </style></head>
-<body data-ls="colorLab"><header><h1>カラーラボ</h1><span class="chip">画像解析</span></header>
+<body data-ls="priceScanApp"><header><h1>🏷️ 価格スキャナー</h1><span class="chip">スキャン</span></header>
 <main>
+
 <section class="page on" id="page-home">
- <div class="card guide"><b>カラーラボ</b><p>写真を選ぶと、使われている色を解析してパレットを作るよ。端末内解析・外部送信なし。</p></div>
- <div class="card"><h2>画像の色解析</h2>
- <input type="file" accept="image/png,image/jpeg,image/webp" onchange="analyzeImage(this)">
- <canvas id="imgCanvas" height="200" style="display:none"></canvas>
- <div id="palette"></div><p class="muted" id="colorMsg">写真を選んでね。</p></div>
-</section><section class="page" id="page-sub"><div class="card"><h2>QR・バーコード読み取り</h2>
-<video id="cam" playsinline style="display:none"></video>
-<div class="row"><button class="yellow" onclick="startScan()">カメラ開始</button><button class="ghost" onclick="stopScan()">停止</button></div>
-<p id="scanResult" class="muted">対応ブラウザ（Chrome等）で使えます。未対応の場合はその旨を表示します。</p>
-<h3>CSV解析</h3><input type="file" accept=".csv,text/csv" onchange="analyzeCsv(this)">
-<p class="muted" id="csvMsg"></p></div></section>
+ <div class="card guide"><b>価格スキャナー</b><p>バーコードを読み取って値段を記録。同じ商品の店ごとの値段を比べて、一番安い店が分かる。単価（100gあたり）も計算。</p></div>
+ <div class="card"><h2>スキャン</h2>
+ <video id="cam" playsinline style="display:none"></video>
+ <div class="row"><button class="yellow" onclick="startScan()">📷 カメラで読み取る</button><button class="ghost" onclick="stopScan()">止める</button></div>
+ <p class="muted" id="scanMsg">バーコード読み取りは対応ブラウザ（Chrome等）で使えます。未対応でも手入力で使えるよ。</p>
+ <label>バーコード番号<input id="code" inputmode="numeric" placeholder="読み取ると自動で入るよ"></label></div>
+ <div class="card"><h2>値段を記録</h2>
+ <input id="pname" placeholder="商品名（例：牛乳1L）">
+ <input id="pshop" placeholder="店名（例：スーパーA）">
+ <div class="row"><input id="pprice" type="number" inputmode="numeric" placeholder="値段（円）"><input id="pamount" type="number" inputmode="numeric" placeholder="量（g・ml・個）"></div>
+ <button class="yellow wide" onclick="addPrice()">記録して比べる</button></div>
+</section>
+<section class="page" id="page-sub"><div class="card"><h2>最安値くらべ</h2><div id="compare"></div>
+ <button class="ghost wide" onclick="clearPrices()">全部消す</button></div></section>
+
+
 <section class="page" id="page-account">
- <div class="card guide"><b>アカウント</b><p>解析結果を残すにはアカウントを作ってね。認証コードがメールに届くよ。</p><p class="muted" id="accountState"></p></div>
+ <div class="card guide"><b>アカウント</b><p>記録を残すにはアカウントを作ってね。認証コードがメールに届くよ。</p><p class="muted" id="accountState"></p></div>
  <div class="card"><h2>ログイン・会員登録</h2>
   <div class="seg"><button id="segRegister" class="on" onclick="tab('register')">会員登録</button><button id="segLogin" onclick="tab('login')">ログイン</button></div>
   <label>ニックネーム<input id="aname" autocomplete="nickname"></label>
@@ -56,10 +67,11 @@ ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
   <img id="filePreview" style="display:none;width:100%;border-radius:14px" alt="プレビュー">
   <p class="muted" id="fileMsg"></p>
  </div>
-</section></main>
+</section>
+</main>
 <nav>
 <button data-page="home" class="on" onclick="showPage('home')">ホーム</button>
-<button data-page="sub" onclick="showPage('sub')">スキャン</button>
+<button data-page="sub" onclick="showPage('sub')">最安値</button>
 <button data-page="account" onclick="showPage('account')">アカウント</button>
 <button onclick="location.href='https://shamir200612-netizen.github.io/kansha-portal/'">ポータル</button>
 </nav>
@@ -68,7 +80,8 @@ const $=id=>document.getElementById(id);
 const GAS_URL='https://script.google.com/macros/s/AKfycbxLj77EG5YHf1d--ONsfyz1t_ZEkiFQta4HvF76bQGggmYNqjTXGD7SYGVJylhsjMH7IQ/exec';
 async function gasPost(d){const u=GAS_URL+'?'+new URLSearchParams(d);const r=await fetch(u);return r.json();}
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+name));
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);
+if(window.onPage)onPage(name);}
 async function sha256(s){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
 return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'fallback-'+h;}
@@ -125,40 +138,59 @@ function handleFile(input){
  const okTypes=['image/png','image/jpeg','image/webp','application/pdf'];
  if(!okTypes.includes(f.type)){$('fileMsg').textContent='画像（PNG/JPEG/WebP）かPDFだけ送れます。';return;}
  if(f.size>2*1024*1024){$('fileMsg').textContent='2MBまでです。';return;}
- const r=new FileReader();r.onload=()=>{localStorage.setItem(LSKEY+'File',r.result);
+ const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LSKEY+'File',r.result);}catch(e){}
  $('fileMsg').textContent='安全に保存しました（外部送信なし・端末内だけ）：'+f.name;
  if(f.type.startsWith('image/')){$('filePreview').src=r.result;$('filePreview').style.display='block';}};
  r.readAsDataURL(f);
 }
 renderAccount();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 
-function analyzeImage(input){const f=input.files[0];if(!f)return;
- if(f.size>5*1024*1024){$('colorMsg').textContent='5MBまでです。';return;}
- const img=new Image();img.onload=()=>{const c=$('imgCanvas');const W=c.width=200,H=c.height=Math.max(1,Math.round(200*img.height/img.width));
-  c.style.display='block';const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
-  const d=x.getImageData(0,0,W,H).data;const counts={};
-  for(let i=0;i<d.length;i+=16){const r=d[i]>>5,g=d[i+1]>>5,b=d[i+2]>>5;const k=r+','+g+','+b;counts[k]=(counts[k]||0)+1;}
-  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  $('palette').innerHTML=top.map(([k])=>{const [r,g,b]=k.split(',').map(v=>v*32+16);
-   const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
-   return '<span class="pill" style="background:'+hex+';color:#fff;text-shadow:0 1px 2px #0008">'+hex+'</span>';}).join('');
-  $('colorMsg').textContent='解析完了。上位8色だよ。タップでコピーできる形に表示してるよ。';
-  URL.revokeObjectURL(img.src);};
- img.src=URL.createObjectURL(f);}
 let stream=null,scanInt=null;
+function prices(){return JSON.parse(localStorage.getItem('priceScan')||'[]');}
+function savePrices(v){localStorage.setItem('priceScan',JSON.stringify(v));renderCompare();}
 async function startScan(){
- if(!('BarcodeDetector' in window)){$('scanResult').textContent='このブラウザはバーコード読み取りに未対応です。Chromeで開いてみてね。';return;}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+ if(!('BarcodeDetector' in window)){$('scanMsg').textContent='このブラウザはバーコード読み取りに未対応です。下の欄に番号を手入力してね。';return;}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   const v=$('cam');v.srcObject=stream;v.style.display='block';await v.play();
-  const det=new BarcodeDetector();
-  scanInt=setInterval(async()=>{try{const codes=await det.detect(v);
-   if(codes.length){$('scanResult').textContent='読み取り結果：'+codes[0].rawValue;stopScan();}}catch(e){}},600);
- }catch(e){$('scanResult').textContent='カメラ許可が必要です。';}}
-function stopScan(){clearInterval(scanInt);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').style.display='none';}
-function analyzeCsv(input){const f=input.files[0];if(!f)return;
- f.text().then(t=>{const lines=t.trim().split(/\r?\n/);const cols=lines[0]?lines[0].split(',').length:0;
-  let nums=0,sum=0;lines.slice(1).forEach(l=>l.split(',').forEach(c=>{const n=Number(c);if(c.trim()!==''&&!isNaN(n)){nums++;sum+=n;}}));
-  $('csvMsg').textContent='行数 '+(lines.length-1)+' ／ 列数 '+cols+' ／ 数値セル '+nums+'個 ／ 合計 '+sum.toLocaleString();});}
+  const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','qr_code','code_128']});
+  $('scanMsg').textContent='バーコードをカメラに写してね…';
+  scanInt=setInterval(async()=>{
+   try{const codes=await det.detect(v);
+    if(codes.length){$('code').value=codes[0].rawValue;
+     $('scanMsg').textContent='読み取ったよ：'+codes[0].rawValue+'。商品名と値段を入れてね。';
+     const known=prices().find(x=>x.code===codes[0].rawValue);
+     if(known)$('pname').value=known.name;
+     stopScan();}
+   }catch(e){}
+  },400);
+ }catch(e){$('scanMsg').textContent='カメラを使えなかった。許可を確認してね。手入力でもOK。';}
+}
+function stopScan(){if(scanInt)clearInterval(scanInt);scanInt=null;
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ $('cam').style.display='none';}
+function addPrice(){const name=$('pname').value.trim(),shop=$('pshop').value.trim(),price=Number($('pprice').value);
+ if(!name||!price)return alert('商品名と値段を入れてね');
+ const v=prices();v.push({code:$('code').value.trim(),name,shop:shop||'店名なし',price,amount:Number($('pamount').value)||0,t:Date.now()});
+ savePrices(v);$('pprice').value='';showPage('sub');}
+function delPrice(i){const v=prices();v.splice(i,1);savePrices(v);}
+function clearPrices(){if(confirm('全部消す？'))savePrices([]);}
+function renderCompare(){const v=prices();
+ const groups={};v.forEach((x,i)=>{const k=x.code||x.name;(groups[k]=groups[k]||[]).push({...x,i});});
+ const keys=Object.keys(groups);
+ $('compare').innerHTML=keys.length?keys.map(k=>{
+  const g=groups[k].slice().sort((a,b)=>a.price-b.price);
+  const best=g[0];
+  return '<h3>'+esc(best.name)+(best.code?' <span class="muted">'+esc(best.code)+'</span>':'')+'</h3>'
+   +g.map((x,idx)=>'<div class="item"><div class="grow">'+(idx===0?'🏆 ':'')+'<b>'+esc(x.shop)+'</b>'
+   +(x.amount?' <span class="muted">100あたり ¥'+Math.round(x.price/x.amount*100)+'</span>':'')
+   +'<br><span class="muted">'+new Date(x.t).toLocaleDateString()+'</span></div>'
+   +'<b>¥'+x.price.toLocaleString()+'</b>'
+   +(idx>0?'<span class="err">+¥'+(x.price-best.price).toLocaleString()+'</span>':'<span class="ok">最安</span>')
+   +'<button class="ghost" onclick="delPrice('+x.i+')">✕</button></div>').join('');
+ }).join(''):'<p class="muted">まだ記録がないよ。スキャンか手入力で値段を記録してね。</p>';}
+renderCompare();
 
 </script></body></html>
